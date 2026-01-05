@@ -1,7 +1,9 @@
 package co.com.talentpool.routereactive.api.config;
 
 import co.com.talentpool.routereactive.api.common.AppConstants;
+import co.com.talentpool.routereactive.api.dtos.request.CapacityRequest;
 import co.com.talentpool.routereactive.api.dtos.request.TechnologyRequest;
+import co.com.talentpool.routereactive.api.dtos.response.CapacityTechnologyResponse;
 import co.com.talentpool.routereactive.api.dtos.response.TechnologyResponse;
 import co.com.talentpool.routereactive.api.dtos.response.ErrorResponse;
 import co.com.talentpool.routereactive.api.dtos.response.BaseResponse;
@@ -9,10 +11,8 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.info.Info;
-import io.swagger.v3.oas.models.media.Content;
-import io.swagger.v3.oas.models.media.IntegerSchema;
-import io.swagger.v3.oas.models.media.Schema;
-import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.media.*;
+import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
@@ -62,7 +62,14 @@ public class OpenApiConfig {
                             .addProperty("status", new IntegerSchema().format("int32"))
                             .addProperty("message", new StringSchema())
                             .addProperty("path", new StringSchema())
-                            .addProperty("timestamp", new StringSchema().format("date-time")));
+                            .addProperty("timestamp", new StringSchema().format("date-time")))
+                    .addSchemas("CapacityRequest", new Schema<CapacityRequest>()
+                            .addProperty("name", new StringSchema().maxLength(50))
+                            .addProperty("description", new StringSchema().maxLength(90))
+                            .addProperty("technologies", new ArraySchema().items(new IntegerSchema().format("int64"))))
+                    .addSchemas("CapacityTechnologyResponse", new Schema<CapacityRequest>()
+                            .addProperty("capacityId", new IntegerSchema().items(new IntegerSchema().format("int64")))
+                            .addProperty("technologyId", new IntegerSchema().items(new IntegerSchema().format("int64"))));
 
             PathItem saveTecnologyPath = new PathItem()
                     .post(new Operation()
@@ -88,7 +95,63 @@ public class OpenApiConfig {
                                                             .schema(new Schema<>().$ref("#/components/schemas/ErrorResponse"))))))
                     );
 
+            PathItem getTecnologyByIdPath = new PathItem()
+                    .get(new Operation()
+                            .operationId("getTecnologyById")
+                            .tags(List.of("Tecnology"))
+                            .summary("Get technology by ID")
+                            .description("Retrieve a specific technology by its unique identifier")
+                            .addParametersItem(new Parameter()
+                                    .name("id")
+                                    .in("path")
+                                    .required(true)
+                                    .description("Technology ID")
+                                    .schema(new IntegerSchema().format("int64")))
+                            .responses(new ApiResponses()
+                                    .addApiResponse("200", new ApiResponse()
+                                            .description("Technology found successfully")
+                                            .content(new Content().addMediaType("application/json",
+                                                    new io.swagger.v3.oas.models.media.MediaType()
+                                                            .schema(new Schema<>().$ref("#/components/schemas/TecnologySuccessResponse")))))
+                                    .addApiResponse("400", new ApiResponse()
+                                            .description("Invalid technology ID format")
+                                            .content(new Content().addMediaType("application/json",
+                                                    new io.swagger.v3.oas.models.media.MediaType()
+                                                            .schema(new Schema<>().$ref("#/components/schemas/ErrorResponse")))))
+                                    .addApiResponse("404", new ApiResponse()
+                                            .description("Technology not found")
+                                            .content(new Content().addMediaType("application/json",
+                                                    new io.swagger.v3.oas.models.media.MediaType()
+                                                            .schema(new Schema<>().$ref("#/components/schemas/ErrorResponse"))))))
+                    );
+
+            PathItem saveCapacityTechnologyPath = new PathItem()
+                    .post(new Operation()
+                            .operationId("saveCapacityTechnology")
+                            .tags(List.of("CapacityTechnology"))
+                            .summary("Create a new CapacityTechnology")
+                            .requestBody(new RequestBody()
+                                    .description("CapacityTechnology payload")
+                                    .required(true)
+                                    .content(new Content().addMediaType("application/json",
+                                            new io.swagger.v3.oas.models.media.MediaType()
+                                                    .schema(new Schema<>().$ref("#/components/schemas/CapacityRequest")))))
+                            .responses(new ApiResponses()
+                                    .addApiResponse("200", new ApiResponse()
+                                            .description("Saved CapacityTechnology")
+                                            .content(new Content().addMediaType("application/json",
+                                                    new io.swagger.v3.oas.models.media.MediaType()
+                                                            .schema(new Schema<>().$ref("#/components/schemas/CapacityTechnologyResponse")))))
+                                    .addApiResponse("400", new ApiResponse()
+                                            .description("Validation error")
+                                            .content(new Content().addMediaType("application/json",
+                                                    new io.swagger.v3.oas.models.media.MediaType()
+                                                            .schema(new Schema<>().$ref("#/components/schemas/ErrorResponse"))))))
+                    );
+
             openApi.path(AppConstants.API_V1_TECHNOLOGY, saveTecnologyPath);
+            openApi.path(AppConstants.API_V1_TECHNOLOGY_BY_ID, getTecnologyByIdPath);
+            openApi.path(AppConstants.API_V1_CAPACITYTECHNOLOGY, saveCapacityTechnologyPath);
         };
     }
 }

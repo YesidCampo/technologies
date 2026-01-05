@@ -16,7 +16,16 @@ public class TechnologyUseCase {
         return TechnologyValidator.validate(technology)
                 .flatMap(t -> technologyRepository.findByName(t.getName())
                         .flatMap(existing -> Mono.<Technology>error(new IllegalArgumentException(TechnologyError.NAME_ALREADY_EXISTS.getMessage())))
-                        .switchIfEmpty(technologyRepository.save(t))
+                        .switchIfEmpty(Mono.defer(() -> technologyRepository.save(t)))
                 );
     }
+
+    public Mono<Technology> findById(Long id) {
+        if (id == null || id <= 0) {
+            return Mono.error(new IllegalArgumentException(TechnologyError.INVALID_ID.getMessage()));
+        }
+        return technologyRepository.findById(id)
+                .switchIfEmpty(Mono.error(new IllegalArgumentException(TechnologyError.NOT_FOUND.getMessage())));
+    }
+
 }

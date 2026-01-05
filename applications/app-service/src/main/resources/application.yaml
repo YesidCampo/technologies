@@ -19,15 +19,6 @@ spring:
     init:
       mode: "always"
       schema-locations: "classpath:schema.sql"
-  management:
-    endpoints:
-      web:
-        exposure:
-          include: "health,prometheus"
-    endpoint:
-      health:
-        probes:
-          enabled: true
 springdoc:
   swagger-ui.path: "/v3/swagger-ui.html"
   api-docs.path: "/v3/api-docs"

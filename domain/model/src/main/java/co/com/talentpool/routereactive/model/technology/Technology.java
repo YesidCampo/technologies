@@ -8,7 +8,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 public class Technology {
-    private String id;
+    private Long id;
     private String name;
     private String description;
 }

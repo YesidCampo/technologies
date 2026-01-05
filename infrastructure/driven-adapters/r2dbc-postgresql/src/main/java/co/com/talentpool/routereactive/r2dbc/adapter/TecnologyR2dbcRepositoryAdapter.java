@@ -30,4 +30,11 @@ public class TecnologyR2dbcRepositoryAdapter extends ReactiveAdapterOperations<
     public Mono<Technology> findByName(String name) {
         return repository.findByName(name).map(this::toEntity);
     }
+
+    @Override
+    public Mono<Technology> findById(Long id) {
+        return repository.findById(id).map(this::toEntity);
+    }
+
+
 }

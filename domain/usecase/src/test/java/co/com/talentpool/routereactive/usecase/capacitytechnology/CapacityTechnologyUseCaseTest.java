@@ -25,6 +25,9 @@ class CapacityTechnologyUseCaseTest {
     @Mock
     CapacityTechnologyRepository repository;
 
+    @Mock
+    TechnologyRepository technologyRepository;
+
     @InjectMocks
     CapacityTechnologyUseCase useCase;
 
@@ -53,6 +56,44 @@ class CapacityTechnologyUseCaseTest {
                         throwable instanceof IllegalArgumentException &&
                                 throwable.getMessage().contains(CapacityTechnologyError.CAPACITY_AND_TECHNOLOGY_EXISTS.getMessage())
                 )
+                .verify();
+    }
+
+    @Test
+    void getByCapacityId_ok() {
+        Long id = 1L;
+        CapacityTechnology ct = CapacityTechnology.builder().capacityId(id).technologyId(2L).build();
+        List<CapacityTechnology> ctList = List.of(ct);
+
+        Technology tech = Technology.builder().id(2L).name("Java").build();
+
+        when(repository.findByCapacityId(id)).thenReturn(Mono.just(ctList));
+        when(technologyRepository.findById(2L)).thenReturn(Mono.just(tech));
+
+        StepVerifier.create(useCase.getByCapacityId(id))
+                .expectNextMatches(response ->
+                        response.getIdCapacity().equals(id) &&
+                                response.getTechnologies().stream().anyMatch(t -> t.getId().equals(2L) && t.getName().equals("Java"))
+                )
+                .verifyComplete();
+    }
+
+    @Test
+    void getByCapacityId_error_invalidId() {
+        StepVerifier.create(useCase.getByCapacityId(0L))
+                .expectErrorMatches(e -> e instanceof IllegalArgumentException &&
+                        e.getMessage().equals(CapacityTechnologyError.INVALID_ID.getMessage()))
+                .verify();
+    }
+
+    @Test
+    void getByCapacityId_error_notFound() {
+        Long id = 1L;
+        when(repository.findByCapacityId(id)).thenReturn(Mono.just(List.of()));
+
+        StepVerifier.create(useCase.getByCapacityId(id))
+                .expectErrorMatches(e -> e instanceof IllegalArgumentException &&
+                        e.getMessage().equals(CapacityTechnologyError.NOT_FOUND.getMessage()))
                 .verify();
     }
 

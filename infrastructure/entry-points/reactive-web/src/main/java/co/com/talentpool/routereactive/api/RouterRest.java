@@ -16,6 +16,7 @@ public class RouterRest {
     public RouterFunction<ServerResponse> routerFunction(Handler handler) {
         return route(POST(AppConstants.API_V1_TECHNOLOGY), handler::saveTecnology)
                 .andRoute(GET(AppConstants.API_V1_TECHNOLOGY_BY_ID), handler::getTechnologyById)
-                .andRoute(POST(AppConstants.API_V1_CAPACITYTECHNOLOGY), handler::saveCapacityTechnology);
+                .andRoute(POST(AppConstants.API_V1_CAPACITYTECHNOLOGY), handler::saveCapacityTechnology)
+                .andRoute(GET(AppConstants.API_V1_CAPACITYTECHNOLOGY_BY_ID), handler::getCapacityTechnologiesByCapacityId);
     }
 }

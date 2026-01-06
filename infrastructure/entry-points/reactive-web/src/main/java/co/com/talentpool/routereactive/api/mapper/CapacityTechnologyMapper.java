@@ -6,6 +6,8 @@ import co.com.talentpool.routereactive.model.capacitytechnology.CapacityTechnolo
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.util.List;
+
 @Mapper(componentModel = "spring")
 public interface CapacityTechnologyMapper {
 
@@ -13,5 +15,7 @@ public interface CapacityTechnologyMapper {
     CapacityTechnology toDomain(CapacityTechnologyRequest request);
 
     CapacityTechnologyResponse toResponse(CapacityTechnology domain);
+
+    List<CapacityTechnologyResponse> toResponseList(List<CapacityTechnology> domainList);
 
 }

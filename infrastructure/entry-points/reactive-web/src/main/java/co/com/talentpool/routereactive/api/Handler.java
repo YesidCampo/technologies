@@ -10,6 +10,7 @@ import co.com.talentpool.routereactive.api.mapper.CapacityTechnologyMapper;
 import co.com.talentpool.routereactive.api.mapper.TechnologyMapper;
 import co.com.talentpool.routereactive.model.capacitytechnology.CapacityTechnology;
 import co.com.talentpool.routereactive.usecase.capacitytechnology.CapacityTechnologyUseCase;
+import co.com.talentpool.routereactive.usecase.capacitytechnology.dto.CapacityResponse;
 import co.com.talentpool.routereactive.usecase.technology.TechnologyUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -102,6 +103,26 @@ public class Handler {
                 .map(techId -> new CapacityTechnologyRequest(capacityId, techId))
                 .map(capacityTechnologyMapper::toDomain)
                 .toList();
+    }
+
+    public Mono<ServerResponse> getCapacityTechnologiesByCapacityId(ServerRequest request) {
+        String idCapacity = request.pathVariable("id");
+        return Mono.fromCallable(() -> Long.parseLong(idCapacity))
+                .onErrorMap(NumberFormatException.class,
+                        ex -> new IllegalArgumentException("Invalid capacity ID format"))
+                .flatMap(capacityTechnologyUseCase::getByCapacityId)
+                .flatMap(capacityResponse -> {
+                    BaseResponse<CapacityResponse> body = BaseResponse.<CapacityResponse>builder()
+                            .status(200)
+                            .message("Capacity technologies retrieved successfully")
+                            .path(request.path())
+                            .timestamp(LocalDateTime.now())
+                            .data(capacityResponse)
+                            .build();
+                    return ServerResponse.ok()
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .bodyValue(body);
+                });
     }
 
 }

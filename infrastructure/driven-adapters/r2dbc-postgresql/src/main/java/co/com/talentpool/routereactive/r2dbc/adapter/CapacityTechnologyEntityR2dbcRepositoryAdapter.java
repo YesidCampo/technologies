@@ -10,6 +10,8 @@ import org.reactivecommons.utils.ObjectMapper;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 @Repository
 public class CapacityTechnologyEntityR2dbcRepositoryAdapter extends ReactiveAdapterOperations<
         CapacityTechnology,
@@ -31,6 +33,12 @@ public class CapacityTechnologyEntityR2dbcRepositoryAdapter extends ReactiveAdap
     public Mono<CapacityTechnology> findByCapacityIdAndTechnologyId(Long capacityId, Long technologyId) {
         return repository.findByCapacityIdAndTechnologyId(capacityId, technologyId)
                 .map(entity -> mapper.map(entity, CapacityTechnology.class));
+    }
+
+    @Override
+    public Mono<List<CapacityTechnology>> findByCapacityId(Long id) {
+        return repository.findByCapacityId(id)
+                .map(entity -> mapper.map(entity, CapacityTechnology.class)).collectList();
     }
 
 }
